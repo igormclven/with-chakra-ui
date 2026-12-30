@@ -40,7 +40,6 @@ import {
   TEAM_MEMBERS,
   formatJoinedDate,
   summarizeMembers,
-  type MemberStatus,
   type TeamMember,
 } from "@/lib/table-data";
 
