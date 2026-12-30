@@ -4,7 +4,7 @@ Ejemplo modernizado de [`with-chakra-ui`](https://github.com/igormclven/with-cha
 
 ## Stack
 
-- Node.js `26.14.0` y npm `12.2.3`
+- Node.js `26.15.1` y npm `12.2.3`
 - Next.js `16.5.3` con App Router y Turbopack
 - React y React DOM `19.3.1`
 - TypeScript `7.1.2` en modo estricto
