@@ -9,7 +9,16 @@ import {
   Text,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
-import { LuArrowRight, LuExternalLink, LuFlaskConical, LuLayoutGrid } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuChartColumn,
+  LuExternalLink,
+  LuFilePenLine,
+  LuFlaskConical,
+  LuLayoutGrid,
+  LuSparkles,
+  LuTable,
+} from "react-icons/lu";
 
 const stackBadges = [
   "Next.js 16.5",
@@ -17,6 +26,10 @@ const stackBadges = [
   "Chakra UI 3.38",
   "Emotion 11.14",
   "TypeScript 7.1",
+  "TanStack Table 9",
+  "Zod 4",
+  "Recharts 3",
+  "Motion 15",
 ];
 
 export function HomeHero() {
@@ -110,6 +123,32 @@ const exploreCards = [
       "Cambia paleta, radio, densidad y movimiento; persiste tus preferencias y copia el snippet.",
     icon: LuFlaskConical,
   },
+  {
+    href: "/tabla",
+    title: "Tabla de datos",
+    description:
+      "TanStack Table v9 con orden accesible, búsqueda, paginación y selección de filas.",
+    icon: LuTable,
+  },
+  {
+    href: "/formulario",
+    title: "Formulario avanzado",
+    description:
+      "react-hook-form y zod v4 con Field de Chakra, envío asíncrono y errores por campo.",
+    icon: LuFilePenLine,
+  },
+  {
+    href: "/panel",
+    title: "Panel de gráficas",
+    description: "Recharts 3 con colores del tema y tablas equivalentes accesibles.",
+    icon: LuChartColumn,
+  },
+  {
+    href: "/animaciones",
+    title: "Animaciones",
+    description: "Motion con reveal, escalonado, hover/press y presencia respetando el movimiento.",
+    icon: LuSparkles,
+  },
 ] as const;
 
 export function ExploreCards() {
@@ -123,14 +162,14 @@ export function ExploreCards() {
       <Heading as="h2" id="explorar-heading" size="lg" mb="6" letterSpacing="-0.03em">
         Explora la demo
       </Heading>
-      <Flex direction={{ base: "column", md: "row" }} gap="4">
+      <Flex direction={{ base: "column", md: "row" }} gap="4" flexWrap="wrap">
         {exploreCards.map((card) => {
           const Icon = card.icon;
           return (
             <ChakraLink
               key={card.href}
               asChild
-              flex="1"
+              flex={{ base: "auto", md: "1 1 18rem" }}
               textDecoration="none"
               _hover={{ textDecoration: "none" }}
             >

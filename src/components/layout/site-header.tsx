@@ -3,13 +3,26 @@
 import { Box, Flex, HStack, IconButton, Link as ChakraLink } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { LuGithub, LuHouse, LuLayoutGrid, LuSlidersHorizontal } from "react-icons/lu";
+import {
+  LuChartColumn,
+  LuFilePenLine,
+  LuGithub,
+  LuHouse,
+  LuLayoutGrid,
+  LuSlidersHorizontal,
+  LuSparkles,
+  LuTable,
+} from "react-icons/lu";
 import { ColorModeButton } from "@/components/ui/color-mode";
 
 const navItems = [
   { href: "/", label: "Inicio", icon: LuHouse },
   { href: "/componentes", label: "Componentes", icon: LuLayoutGrid },
   { href: "/playground", label: "Playground", icon: LuSlidersHorizontal },
+  { href: "/tabla", label: "Tabla", icon: LuTable },
+  { href: "/formulario", label: "Formulario", icon: LuFilePenLine },
+  { href: "/panel", label: "Panel", icon: LuChartColumn },
+  { href: "/animaciones", label: "Animaciones", icon: LuSparkles },
 ] as const;
 
 export function SiteHeader() {

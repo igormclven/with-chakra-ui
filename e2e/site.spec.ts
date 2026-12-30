@@ -24,7 +24,7 @@ test("loads the home page with streaming content and without browser errors", as
   expect(errors).toEqual([]);
 });
 
-test("navigates across the three routes from the header", async ({ page }) => {
+test("navigates across the original routes from the header", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
 
@@ -42,6 +42,144 @@ test("navigates across the three routes from the header", async ({ page }) => {
   await nav.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: /with chakra-ui/i })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("navigates across the new extension routes from the header", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/");
+
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await nav.getByRole("link", { name: "Tabla", exact: true }).click();
+  await expect(page).toHaveURL(/\/tabla$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tabla de datos con TanStack Table" }),
+  ).toBeVisible();
+
+  await nav.getByRole("link", { name: "Formulario", exact: true }).click();
+  await expect(page).toHaveURL(/\/formulario$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Formulario con react-hook-form y zod" }),
+  ).toBeVisible();
+
+  await nav.getByRole("link", { name: "Panel", exact: true }).click();
+  await expect(page).toHaveURL(/\/panel$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Panel de métricas con Recharts" }),
+  ).toBeVisible();
+
+  await nav.getByRole("link", { name: "Animaciones", exact: true }).click();
+  await expect(page).toHaveURL(/\/animaciones$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Animaciones con Motion" }),
+  ).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
+test("sorts, filters, paginates and selects rows in the data table", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/tabla");
+
+  await expect(page.getByText(/Mostrando 1–8 de 24/)).toBeVisible();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText(/Mostrando 9–16 de 24/)).toBeVisible();
+
+  const scoreButton = page.getByRole("button", { name: "Ordenar por puntuación" });
+  await scoreButton.click();
+  await expect(page.getByRole("columnheader", { name: /Ordenar por puntuación/ })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
+
+  await page.getByLabel("Buscar").fill("Ana");
+  await expect(page.getByText(/Mostrando 1–1 de 1/)).toBeVisible();
+  await expect(page.getByText("Ana López")).toBeVisible();
+
+  await page.getByLabel("Buscar").fill("inexistente");
+  await expect(page.getByText("Sin resultados")).toBeVisible();
+  await page.getByRole("button", { name: "Limpiar filtros" }).click();
+  await expect(page.getByText(/Mostrando 1–8 de 24/)).toBeVisible();
+
+  await page
+    .getByRole("checkbox", { name: "Seleccionar Ana López" })
+    .locator("xpath=ancestor::label[1]")
+    .click();
+  await expect(page.getByText(/1 seleccionadas/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("validates, submits and maps server errors in the advanced form", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/formulario");
+
+  await page.getByRole("button", { name: /Enviar solicitud/ }).click();
+  await expect(page.getByText("El nombre debe tener al menos 2 caracteres")).toBeVisible();
+  await expect(page.getByText("El email es obligatorio")).toBeVisible();
+
+  await page.getByLabel(/Nombre completo/).fill("Ada Lovelace");
+  await page.getByLabel(/Email/).fill("ada@rechazar.test");
+  await page.getByLabel(/Plan/).selectOption("starter");
+  await page.getByLabel(/Presupuesto/).fill("2000");
+  await page
+    .getByLabel(/Resumen del proyecto/)
+    .fill("Necesitamos un panel de métricas accesible y rápido.");
+  await page.getByText("Acepto los términos del servicio", { exact: true }).click();
+  await page.getByRole("button", { name: /Enviar solicitud/ }).click();
+
+  await expect(page.getByText("Error de envío")).toBeVisible();
+  await expect(page.getByText("Este email está en la lista de bloqueo")).toBeVisible();
+  await expect(page.getByLabel(/Nombre completo/)).toHaveValue("Ada Lovelace");
+
+  await page.getByLabel(/Email/).fill("ada@ejemplo.com");
+  await page.getByRole("button", { name: /Enviar solicitud/ }).click();
+  await expect(page.getByText("Formulario enviado")).toBeVisible();
+  await expect(page.getByLabel(/Nombre completo/)).toHaveValue("");
+  expect(errors).toEqual([]);
+});
+
+test("renders the charts panel and updates colors with color mode", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/panel");
+
+  await expect(page.getByText("90.200")).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Datos del gráfico: visitas por mes" }),
+  ).toBeVisible();
+  await expect(page.getByText("1240 (51,2 %)")).toBeVisible();
+
+  const chartFrame = page.getByTestId("chart-frame").first();
+  await expect(chartFrame.locator("svg").first()).toBeVisible();
+
+  const curve = chartFrame.locator("path.recharts-area-curve");
+  const lightStroke = await curve.evaluate((node) => getComputedStyle(node).stroke);
+
+  await page.evaluate(() => {
+    document.documentElement.classList.remove("light");
+    document.documentElement.classList.add("dark");
+  });
+  await expect
+    .poll(() => curve.evaluate((node) => getComputedStyle(node).stroke))
+    .not.toBe(lightStroke);
+
+  expect(errors).toEqual([]);
+});
+
+test("keeps animation content visible when motion is disabled", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/playground");
+  await page.getByRole("button", { name: "Animaciones activas" }).click();
+  await expect(page.getByRole("button", { name: "Animaciones desactivadas" })).toBeVisible();
+
+  await page.goto("/animaciones");
+  await expect(page.getByText("Pulsa o pasa el ratón")).toBeVisible();
+  await expect(page.getByText("Este aviso entra y sale con AnimatePresence.")).toBeVisible();
+  await expect(page.getByTestId("motion-state")).toContainText(
+    "Movimiento del laboratorio: desactivado.",
+  );
+
+  await page.getByRole("button", { name: /Ocultar aviso/ }).click();
+  await expect(page.getByText("Este aviso entra y sale con AnimatePresence.")).not.toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -187,7 +325,15 @@ test("copies the playground snippet", async ({ page, browserName }) => {
 test("does not overflow horizontally on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
 
-  for (const path of ["/", "/componentes", "/playground"]) {
+  for (const path of [
+    "/",
+    "/componentes",
+    "/playground",
+    "/tabla",
+    "/formulario",
+    "/panel",
+    "/animaciones",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const hasOverflow = await page.evaluate(

@@ -33,6 +33,38 @@ export function SiteFooter() {
               <NextLink href="/playground">Playground</NextLink>
             </ChakraLink>
             <ChakraLink
+              asChild
+              color="fg.muted"
+              textDecoration="none"
+              _hover={{ color: "brand.fg" }}
+            >
+              <NextLink href="/tabla">Tabla</NextLink>
+            </ChakraLink>
+            <ChakraLink
+              asChild
+              color="fg.muted"
+              textDecoration="none"
+              _hover={{ color: "brand.fg" }}
+            >
+              <NextLink href="/formulario">Formulario</NextLink>
+            </ChakraLink>
+            <ChakraLink
+              asChild
+              color="fg.muted"
+              textDecoration="none"
+              _hover={{ color: "brand.fg" }}
+            >
+              <NextLink href="/panel">Panel</NextLink>
+            </ChakraLink>
+            <ChakraLink
+              asChild
+              color="fg.muted"
+              textDecoration="none"
+              _hover={{ color: "brand.fg" }}
+            >
+              <NextLink href="/animaciones">Animaciones</NextLink>
+            </ChakraLink>
+            <ChakraLink
               href="https://chakra-ui.com"
               target="_blank"
               rel="noopener noreferrer"

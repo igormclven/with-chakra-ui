@@ -57,10 +57,11 @@ function ChartFrame({
 }
 
 export function PanelCharts() {
-  const [brand, teal, orange, grid, axis, fg, fgMuted] = useToken("colors", [
-    "brand.500",
-    "teal.500",
-    "orange.500",
+  const [brand, teal, orange, purple, grid, axis, fg, fgMuted] = useToken("colors", [
+    "brand.solid",
+    "teal.solid",
+    "orange.solid",
+    "purple.solid",
     "border",
     "fg.muted",
     "fg",
@@ -71,7 +72,7 @@ export function PanelCharts() {
     brand,
     teal,
     orange,
-    purple: orange,
+    purple,
   };
 
   const totals = summarizeMetrics(MONTHLY_METRICS);
