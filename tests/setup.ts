@@ -35,3 +35,17 @@ afterEach(() => {
   window.localStorage.clear();
   document.documentElement.className = "";
 });
+
+class IntersectionObserverMock {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+  takeRecords = vi.fn(() => []);
+  root = null;
+  rootMargin = "";
+  thresholds = [];
+}
+
+if (typeof window.IntersectionObserver === "undefined") {
+  window.IntersectionObserver = IntersectionObserverMock as unknown as typeof IntersectionObserver;
+}
